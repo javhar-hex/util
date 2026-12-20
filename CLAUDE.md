@@ -30,7 +30,7 @@ classes when you need polymorphism.
 ## Immutability
 
 Objects are immutable by default. Mutation is allowed only when strictly
-needed for performance, or inside a `Builder`.
+needed for performance, or inside a builder.
 
 - Use `ZVec`, `ZSet`, `ZMap` for variable-length homogeneous collections —
   never a `tuple` as a stand-in for an immutable list, and never bare
@@ -202,7 +202,7 @@ write.
 - `__post_init__` only validates — it never normalizes. If a value could be
   brought into a valid shape (sorting a sequence, canonicalizing a case,
   rounding to a supported precision), that normalization belongs in the
-  `.of()` factory or `Builder`, not in `__post_init__`. `__post_init__`'s
+  `.of()` factory or the builder, not in `__post_init__`. `__post_init__`'s
   job is to reject whatever the factory didn't already fix up — it doesn't
   get to silently correct the object's state on the way in. Someone who
   bypasses the factory and calls the constructor directly is on the hook
@@ -210,12 +210,19 @@ write.
   if they don't, not to clean up after them.
 - If an object has many optional parameters, or needs to be assembled
   piece by piece (e.g. a map built up one entry at a time), give it a
-  `Builder` — typically a mutable shadow of the same class, holding plain
-  `list`/`dict` internally, that converts to `ZVec`/`ZMap` on `.build()`.
+  builder: a separate class named `FooBuilder` — typically a mutable shadow
+  of `Foo`, holding plain `list`/`dict` internally, that converts to
+  `ZVec`/`ZMap` on `.build()`.
+- The builder is its own top-level class, not a nested `Foo.Builder`. A
+  nested builder makes `Foo` long and lopsided with most of its code
+  indented, and a nested generic builder can't reuse `Foo`'s `TypeVar`.
+  `Foo` never refers to `FooBuilder`, so the dependency runs one way. Keep
+  `FooBuilder` in the same module as `Foo`; move it to its own
+  `foo_builder.py` once the module grows past ~200 lines.
 
   ```python
   foo = (
-      Foo.Builder()
+      FooBuilder()
       .add_bar(3.14)
       .add_baz(81)
       .disable_qux()
