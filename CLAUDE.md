@@ -149,10 +149,12 @@ just read like an attribute: `foo.bar`, not `foo.get_bar()` or `foo.bar()`.
 
 If a class is accumulating unrelated responsibilities, split it.
 
-- Rule of thumb: **~200 lines per file**, **~25 lines per method**. Going
-  over either is a signal — not an automatic violation, but a prompt to ask
-  whether the class/method is doing more than one job and should be
-  decomposed into smaller pieces called from a coordinating method.
+- Rule of thumb for files: **~233 lines per file**. Going over is a signal
+  — not an automatic violation, but a prompt to ask whether the module is
+  doing more than one job and should be split.
+- Methods: **under 21 lines is fine**; **21–34 lines is worth a look**;
+  **over 34 lines is too long** — decompose it into smaller pieces called
+  from a coordinating method.
 
 ## DRY
 
@@ -274,7 +276,7 @@ production code (typed, DRY, no cycles, short and single-purpose).
   with a different scale or a different kind of quantity?
 - Any zero-argument method on an immutable class that should be a
   `@property` (or `@cached_property` if it's expensive)?
-- Any file pushing past ~200 lines, or method past ~25?
+- Any file pushing past ~233 lines, or method past 21 (look) or 34 (split)?
 - Any duplicated logic or constant?
 - Any missing type annotation, suppressed type error, or duck-typed
   interface?
