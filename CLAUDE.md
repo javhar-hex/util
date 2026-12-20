@@ -91,6 +91,11 @@ just read like an attribute: `foo.bar`, not `foo.get_bar()` or `foo.bar()`.
 - **Methods within a class**: should be topologically sortable top-to-bottom.
   Mutual recursion is the only acceptable exception, and only when genuinely
   needed.
+- **Higher-level first.** Within a file and within a class, put a caller
+  above what it calls, and a class above the classes it is built from, so
+  the reader sees *what* before *how*. The exceptions are the ones Python
+  forces: a base class, or a module-level constant that is computed by
+  calling something, comes after what it uses.
 - **Clustering, when the call graph doesn't decide it.** PEP 8 has no rule
   here, but group methods by role, top to bottom: `__post_init__` (or
   `__init__`, on a non-dataclass) first — it's construction itself, not a
