@@ -218,7 +218,7 @@ write.
   indented, and a nested generic builder can't reuse `Foo`'s `TypeVar`.
   `Foo` never refers to `FooBuilder`, so the dependency runs one way. Keep
   `FooBuilder` in the same module as `Foo`; move it to its own
-  `foo_builder.py` once the module grows past ~200 lines.
+  `foo_builder.py` once the module grows past ~233 lines.
 
   ```python
   foo = (
