@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import dataclasses as dc
 from collections.abc import Iterable, Iterator, Sequence
-from typing import Generic, SupportsIndex, TypeVar, overload
-
-T = TypeVar("T")
+from typing import SupportsIndex, overload
 
 
 @dc.dataclass(frozen=True, slots=True)
-class ZVec(Sequence[T], Generic[T]):
+class ZVec[T](Sequence[T]):
     """
     Lightweight immutable vector.
 
@@ -70,14 +68,14 @@ class ZVec(Sequence[T], Generic[T]):
         return self._hash is not None
 
 
-def _parse_items(items: Iterable[T]) -> tuple[T, ...]:
+def _parse_items[T](items: Iterable[T]) -> tuple[T, ...]:
     try:
         return tuple(items)
     except TypeError as e:
         raise TypeError(f"ZVec requires an iterable: {e}") from e
 
 
-def _parse_hash(items: tuple[T, ...], require_hash: bool) -> int | None:
+def _parse_hash[T](items: tuple[T, ...], require_hash: bool) -> int | None:
     try:
         return hash(items)
     except TypeError as e:

@@ -3,14 +3,10 @@ from __future__ import annotations
 import dataclasses as dc
 from collections.abc import ItemsView, Iterable, Iterator, KeysView, Mapping, ValuesView
 from types import MappingProxyType
-from typing import Generic, TypeVar
-
-K = TypeVar("K")
-V = TypeVar("V")
 
 
 @dc.dataclass(frozen=True, slots=True)
-class ZMap(Generic[K, V]):
+class ZMap[K, V]:
     """
     Lightweight immutable map.
 
@@ -76,14 +72,14 @@ class ZMap(Generic[K, V]):
         return self._hash is not None
 
 
-def _parse_data(data: Mapping[K, V] | Iterable[tuple[K, V]]) -> dict[K, V]:
+def _parse_data[K, V](data: Mapping[K, V] | Iterable[tuple[K, V]]) -> dict[K, V]:
     try:
         return dict(data)
     except TypeError as e:
         raise TypeError(f"ZMap requires all keys to be hashable: {e}") from e
 
 
-def _parse_hash(data: dict[K, V], require_hash: bool) -> int | None:
+def _parse_hash[K, V](data: dict[K, V], require_hash: bool) -> int | None:
     try:
         return hash(frozenset(data.items()))
     except TypeError as e:

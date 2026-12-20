@@ -2,13 +2,10 @@ from __future__ import annotations
 
 import dataclasses as dc
 from collections.abc import Iterable, Iterator
-from typing import Generic, TypeVar
-
-T = TypeVar("T")
 
 
 @dc.dataclass(frozen=True, slots=True)
-class ZSet(Generic[T]):
+class ZSet[T]:
     """
     Lightweight immutable set.
 
