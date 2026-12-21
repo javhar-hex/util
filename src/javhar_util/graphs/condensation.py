@@ -27,7 +27,7 @@ def condense[Node: Hashable](
     """
     components = strong_components(digraph)
     condensed_dag = _condensed_dag(digraph, components)
-    return TransitiveReduction[DiGraph[Node]].of(condensed_dag)
+    return TransitiveReduction[DiGraph[Node]](condensed_dag)
 
 
 def _condensed_dag[Node: Hashable](

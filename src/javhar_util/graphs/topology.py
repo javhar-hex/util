@@ -3,6 +3,7 @@ from __future__ import annotations
 import dataclasses as dc
 from collections import deque
 from collections.abc import Hashable
+from functools import cached_property
 
 from javhar_util.graphs.digraph import DiGraph
 from javhar_util.immutables import ZVec
@@ -15,37 +16,17 @@ class Topology[Node: Hashable]:
     topological sort of its nodes, an ordering in which every node comes before all the
     nodes it has an edge to.
 
-    Both answers come from one computation, so ask for whichever you need, or both. A
-    digraph has a topological sort iff it is acyclic, and then usually has many. This
-    holds one of them, and `of` makes no promise about which: calls on the same digraph
-    may return different sorts. Once created, a Topology never changes.
+    Both answers come from one computation, done on first use, so ask for whichever you
+    need, or both. A digraph has a topological sort iff it is acyclic, and then usually
+    has many. `order` is one of them, with no promise about which: two Topology objects
+    of the same digraph are equal, but may have different orders. The order of one
+    Topology never changes.
 
     If the digraph is cyclic there is no sort: `is_dag` is False and `order` raises a
     GraphIsCyclicError.
     """
 
-    _topo_sort: ZVec[Node] | None
-
-    @classmethod
-    def of(cls, digraph: DiGraph[Node]) -> Topology[Node]:
-        """An arbitrary topological sort of the digraph, if it is acyclic."""
-        # Not graphlib.TopologicalSorter: it measured about 2x slower here (3000 nodes,
-        # 15000 edges), and it would need the edges reversed first.
-        indegrees = _indegrees(digraph)
-        q = deque([node for node, degree in indegrees.items() if degree == 0])
-        order: list[Node] = []
-        while q:
-            u = q.popleft()
-            order.append(u)
-            for v in digraph.neighbours(u):
-                indegrees[v] -= 1
-                if indegrees[v] == 0:
-                    q.append(v)
-
-        if len(order) != len(indegrees):
-            return Topology(_topo_sort=None)
-        else:
-            return Topology(_topo_sort=ZVec(order))
+    digraph: DiGraph[Node]
 
     def __str__(self) -> str:
         msg = f"order={self._topo_sort}" if self.is_dag else "none; cyclic graph"
@@ -67,6 +48,23 @@ class Topology[Node: Hashable]:
         if self._topo_sort is None:
             raise GraphIsCyclicError("digraph is cyclic, no topological order exists")
         return self._topo_sort
+
+    @cached_property
+    def _topo_sort(self) -> ZVec[Node] | None:
+        # Not graphlib.TopologicalSorter: it measured about 2x slower here (3000 nodes,
+        # 15000 edges), and it would need the edges reversed first.
+        indegrees = _indegrees(self.digraph)
+        q = deque([node for node, degree in indegrees.items() if degree == 0])
+        order: list[Node] = []
+        while q:
+            u = q.popleft()
+            order.append(u)
+            for v in self.digraph.neighbours(u):
+                indegrees[v] -= 1
+                if indegrees[v] == 0:
+                    q.append(v)
+
+        return ZVec(order) if len(order) == len(indegrees) else None
 
 
 def _indegrees[Node: Hashable](digraph: DiGraph[Node]) -> dict[Node, int]:

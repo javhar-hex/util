@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses as dc
 from collections.abc import Hashable, Iterator
+from functools import cached_property
 
 from javhar_util.dtypes import bitmask
 from javhar_util.graphs.digraph import DiGraph, DiGraphBuilder
@@ -21,44 +22,41 @@ class TransitiveReduction[Node: Hashable]:
     * The reduced graph is obtained by removing "superfluous edges", where an edge
       is superfluous if there is also an indirect path between the two nodes.
 
-    If the digraph is cyclic, no transitive reduction exists and `of` raises a
+    If the digraph is cyclic, no transitive reduction exists and construction raises a
     GraphIsCyclicError.
 
-    In the course of computing the reduction, a topological sort of the digraph is
-    created. The topological ordering is recorded in this object for convenience.
+    Checking for cycles takes a topological sort of the digraph, which is available as
+    `topology`. The reduction itself is computed on first use.
     """
 
-    reduced_digraph: DiGraph[Node]
-    topology: Topology[Node]
+    digraph: DiGraph[Node]
 
-    @classmethod
-    def of(cls, digraph: DiGraph[Node]) -> TransitiveReduction[Node]:
-        topology = Topology[Node].of(digraph)
-        if not topology.is_dag:
+    def __post_init__(self) -> None:
+        if not self.topology.is_dag:
             raise GraphIsCyclicError("graph is cyclic, no transitive reduction exists")
-
-        node_index: dict[Node, int] = {
-            node: idx for idx, node in enumerate(topology.order)
-        }
-
-        node_descendants = _node_descendants(digraph, topology, node_index)
-
-        builder = DiGraphBuilder[Node]()
-
-        for node in topology.order:
-            builder.add_node(node)
-            for neighbour in _reduced_neighbours(
-                digraph, node_index, node_descendants, node
-            ):
-                builder.add_edge(node, neighbour)
-
-        return TransitiveReduction(reduced_digraph=builder.build(), topology=topology)
 
     def __str__(self) -> str:
         return (
             f"TransitiveReduction(reduced_digraph={self.reduced_digraph}, "
             f"{self.topology!s})"
         )
+
+    @cached_property
+    def reduced_digraph(self) -> DiGraph[Node]:
+        node_index = {node: idx for idx, node in enumerate(self.topology.order)}
+        node_descendants = _node_descendants(self.digraph, self.topology, node_index)
+        builder = DiGraphBuilder[Node]()
+        for node in self.topology.order:
+            builder.add_node(node)
+            for neighbour in _reduced_neighbours(
+                self.digraph, node_index, node_descendants, node
+            ):
+                builder.add_edge(node, neighbour)
+        return builder.build()
+
+    @cached_property
+    def topology(self) -> Topology[Node]:
+        return Topology(self.digraph)
 
 
 def _node_descendants[Node: Hashable](

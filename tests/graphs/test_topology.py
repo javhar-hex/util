@@ -10,7 +10,7 @@ from javhar_util.immutables import ZVec
 def test_toposort_on_acyclic_graph() -> None:
     # a -> b -> c
     digraph = make_digraph([("a", "b"), ("b", "c")])
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert toposort.is_dag
     assert_valid_sort(toposort, digraph)
 
@@ -18,7 +18,7 @@ def test_toposort_on_acyclic_graph() -> None:
 def test_toposort_on_cyclic_graph() -> None:
     # a -> b -> c -> a (cycle)
     digraph = make_digraph([("a", "b"), ("b", "c"), ("c", "a")])
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert not toposort.is_dag
     with pytest.raises(GraphIsCyclicError):
         _ = toposort.order
@@ -27,7 +27,7 @@ def test_toposort_on_cyclic_graph() -> None:
 def test_toposort_on_graph_with_a_cycle_and_a_tail() -> None:
     # a -> b -> c -> b (cycle), c -> d (tail hanging off the cycle)
     digraph = make_digraph([("a", "b"), ("b", "c"), ("c", "b"), ("c", "d")])
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert not toposort.is_dag
 
 
@@ -35,7 +35,7 @@ def test_toposort_on_disconnected_graph() -> None:
     # a -> b, c (disconnected)
     builder = DiGraphBuilder[str]()
     digraph = builder.add_edge("a", "b").add_node("c").build()
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert toposort.is_dag
     assert_valid_sort(toposort, digraph)
 
@@ -45,12 +45,12 @@ def test_toposort_on_isolated_nodes() -> None:
     for node in range(10):
         builder.add_node(node)
     digraph = builder.build()
-    assert_valid_sort(Topology[int].of(digraph), digraph)
+    assert_valid_sort(Topology[int](digraph), digraph)
 
 
 def test_toposort_on_empty_graph() -> None:
     digraph = DiGraphBuilder[str]().build()
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert toposort.is_dag
     assert len(toposort.order) == 0
 
@@ -58,7 +58,7 @@ def test_toposort_on_empty_graph() -> None:
 def test_toposort_on_multiple_edges() -> None:
     # a -> b, a -> c, b -> c
     digraph = make_digraph([("a", "b"), ("a", "c"), ("b", "c")])
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert toposort.is_dag
     assert_valid_sort(toposort, digraph)
 
@@ -66,7 +66,7 @@ def test_toposort_on_multiple_edges() -> None:
 def test_toposort_on_self_loop() -> None:
     # a -> a (self-loop)
     digraph = make_digraph([("a", "a")])
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert not toposort.is_dag
     with pytest.raises(GraphIsCyclicError):
         _ = toposort.order
@@ -76,7 +76,7 @@ def test_nontrivial_sparse_dag() -> None:
     # a -> b, b -> c, b -> d, c -> e, d -> e
     edges = [("a", "b"), ("b", "c"), ("b", "d"), ("c", "e"), ("d", "e")]
     digraph = make_digraph(edges)
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert toposort.is_dag
     assert_valid_sort(toposort, digraph)
 
@@ -95,24 +95,29 @@ def test_nontrivial_dense_dag() -> None:
         ("d", "e"),
     ]
     digraph = make_digraph(edges)
-    toposort = Topology[str].of(digraph)
+    toposort = Topology[str](digraph)
     assert toposort.is_dag
     assert_valid_sort(toposort, digraph)
 
 
 def test_order_is_a_zvec_and_is_the_same_object_on_every_call() -> None:
-    toposort = Topology[str].of(make_digraph([("a", "b")]))
+    toposort = Topology[str](make_digraph([("a", "b")]))
     assert isinstance(toposort.order, ZVec)
     assert toposort.order is toposort.order
 
 
+def test_topologies_of_equal_digraphs_are_equal() -> None:
+    edges = [("a", "b"), ("a", "c")]
+    assert Topology(make_digraph(edges)) == Topology(make_digraph(edges))
+
+
 def test_str_of_a_sort_shows_its_order() -> None:
-    toposort = Topology[str].of(make_digraph([("a", "b")]))
+    toposort = Topology[str](make_digraph([("a", "b")]))
     assert str(toposort) == f"Topology(order={ZVec(['a', 'b'])})"
 
 
 def test_str_of_a_cyclic_graph() -> None:
-    toposort = Topology[str].of(make_digraph([("a", "a")]))
+    toposort = Topology[str](make_digraph([("a", "a")]))
     assert str(toposort) == "Topology(none; cyclic graph)"
 
 
