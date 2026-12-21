@@ -4,16 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "javhar-util"
-version = "0.1.0"
-description = "Small, general-purpose Python utilities, starting with immutable collections."
+version = "0.2.0"
+description = "Small, general-purpose Python utilities: immutable collections, graphs, and more."
 readme = "README.md"
 license = "Apache-2.0"
 authors = [{ name = "Jack Javhar" }]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["numpy>=1.26", "scipy>=1.13"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5"]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "scipy-stubs"]
 
 [project.urls]
 Repository = "https://github.com/javhar-hex/util"

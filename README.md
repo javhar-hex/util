@@ -1,7 +1,7 @@
 # javhar-util
 
-Small, general-purpose Python utilities. Dependency-free at its core: modules that need
-third-party packages will sit behind optional extras.
+Small, general-purpose Python utilities. Depends on numpy and scipy, so that every module
+lives in this one package rather than behind optional extras.
 
 ## Immutable collections
 
@@ -23,13 +23,31 @@ cache = {ranks: "hashable, so usable as a key"}
 See the docstring of `javhar_util.immutables` for the motivation and the alternatives
 considered.
 
+## Ordering
+
+- `javhar_util.dtypes.supports_less_than`: `SupportsLessThan`, a protocol for types
+  that can be compared with `<`.
+- `javhar_util.stats.arg_min_max`: `ArgMinMaxBuilder` collects (item, value) pairs and
+  builds an `ArgMinMax` holding every item tied for the minimum and for the maximum.
+
+## Bit masks
+
+`javhar_util.dtypes.bitmask`: `BitMask`, an immutable set of small non-negative integers
+stored as the bits of an int, plus raw-int helpers for hot loops.
+
+## Graphs
+
+`javhar_util.graphs`: immutable digraphs (`DiGraph`, built with `DiGraphBuilder`), their
+strong and weak components, topological order (`Topology`), transitive reduction,
+condensation, and hypergraphs (`HyperGraph`, `HyperEdge`).
+
 ## Installation
 
 ```
 pip install "javhar-util @ git+https://github.com/javhar-hex/util"
 ```
 
-Requires Python 3.11 or later.
+Requires Python 3.12 or later.
 
 ## Development
 
