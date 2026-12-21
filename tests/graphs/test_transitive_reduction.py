@@ -10,7 +10,7 @@ from javhar_util.graphs.transitive_reduction import TransitiveReduction
 def test_dag() -> None:
     builder = DiGraphBuilder[str]()
     digraph = builder.add_edge("a", "b").add_edge("a", "c").add_edge("b", "c").build()
-    tred = TransitiveReduction[str].of(digraph)
+    tred = TransitiveReduction[str](digraph)
     assert set(tred.reduced_digraph.neighbours("a")) == {"b"}  # edge a->c is gone
     assert set(tred.reduced_digraph.neighbours("b")) == {"c"}
     assert set(tred.reduced_digraph.neighbours("c")) == set()
@@ -23,7 +23,7 @@ def test_big_dag() -> None:
         for node in nodes[:idx]:
             builder.add_edge(node, neighbour)
     digraph = builder.build()
-    tred = TransitiveReduction[str].of(digraph)
+    tred = TransitiveReduction[str](digraph)
     assert set(tred.reduced_digraph.neighbours("c")) == {"a"}
     assert set(tred.reduced_digraph.neighbours("a")) == {"e"}
     assert set(tred.reduced_digraph.neighbours("e")) == {"d"}
@@ -38,7 +38,7 @@ def test_nontrivial_dag() -> None:
     builder.add_edge("b", "c").add_edge("b", "d").add_edge("b", "e")
     builder.add_edge("c", "e").add_edge("d", "e")
     digraph = builder.build()
-    tred = TransitiveReduction[str].of(digraph)
+    tred = TransitiveReduction[str](digraph)
     assert set(tred.reduced_digraph.neighbours("a")) == {"b"}
     assert set(tred.reduced_digraph.neighbours("b")) == {"c", "d"}
     assert set(tred.reduced_digraph.neighbours("c")) == {"e"}
@@ -54,19 +54,19 @@ def test_cyclic_graph() -> None:
     builder = DiGraphBuilder[str]()
     digraph = builder.add_edge("a", "b").add_edge("b", "c").add_edge("c", "a").build()
     with pytest.raises(GraphIsCyclicError):
-        TransitiveReduction[str].of(digraph)
+        TransitiveReduction[str](digraph)
 
 
 def test_empty_graph() -> None:
     digraph = DiGraphBuilder[int]().build()
-    tred = TransitiveReduction[int].of(digraph)
+    tred = TransitiveReduction[int](digraph)
     assert tuple(tred.reduced_digraph.nodes) == ()
     assert len(tred.topology.order) == 0
 
 
 def test_single_node_graph() -> None:
     digraph = DiGraphBuilder[str]().add_node("x").build()
-    tred = TransitiveReduction[str].of(digraph)
+    tred = TransitiveReduction[str](digraph)
     assert tuple(tred.reduced_digraph.nodes) == ("x",)
     assert tuple(tred.reduced_digraph.neighbours("x")) == ()
     assert list(tred.topology.order) == ["x"]
@@ -77,7 +77,7 @@ def test_random_dag_matches_reachability_oracle(seed: int) -> None:
     rng = random.Random(seed)
     num_nodes = rng.randint(1, 30)
     digraph = random_dag(rng, num_nodes, num_edges=rng.randint(0, 4 * num_nodes))
-    reduced = TransitiveReduction[int].of(digraph).reduced_digraph
+    reduced = TransitiveReduction[int](digraph).reduced_digraph
     assert reduced == reduction_by_reachability(digraph)
 
 
