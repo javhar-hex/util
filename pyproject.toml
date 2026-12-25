@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "javhar-util"
-version = "0.3.0"
+version = "0.4.0"
 description = "Small, general-purpose Python utilities: immutable collections, graphs, and more."
 readme = "README.md"
 license = "Apache-2.0"
