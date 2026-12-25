@@ -30,6 +30,22 @@ considered.
 - `javhar_util.stats.arg_min_max`: `ArgMinMaxBuilder` collects (item, value) pairs and
   builds an `ArgMinMax` holding every item tied for the minimum and for the maximum.
 
+## Scalars
+
+`javhar_util.dtypes.scalars`: immutable value types that each wrap one `float`.
+
+- `U01`: a number in [0, 1], checked at construction.
+- `Duration` and `Length`: quantities built from a value and a unit.
+- `Floatable`: the protocol they share, for containers that store values as raw floats
+  and rebuild them later.
+
+```python
+from javhar_util.dtypes.scalars.duration import HOURS, MINUTES, Duration
+
+Duration.of(90, MINUTES) < Duration.of(2, HOURS)  # True
+Duration.of(90, MINUTES).hours_minutes  # "1:30"
+```
+
 ## Bit masks
 
 `javhar_util.dtypes.bitmask`: `BitMask`, an immutable set of small non-negative integers
