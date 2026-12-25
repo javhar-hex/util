@@ -27,6 +27,8 @@ considered.
 
 - `javhar_util.dtypes.supports_less_than`: `SupportsLessThan`, a protocol for types
   that can be compared with `<`.
+- `javhar_util.dtypes.interval`: `Interval`, a closed range [min, max] over any orderable
+  type.
 - `javhar_util.stats.arg_min_max`: `ArgMinMaxBuilder` collects (item, value) pairs and
   builds an `ArgMinMax` holding every item tied for the minimum and for the maximum.
 
