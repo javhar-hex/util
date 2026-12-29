@@ -1,4 +1,5 @@
 import math
+from decimal import Decimal
 from typing import Any
 
 import numpy as np
@@ -20,6 +21,7 @@ def test_invalid_initialization() -> None:
 
 
 def test_of_coerces_numeric_types_to_float() -> None:
+    assert U01.of(Decimal("0.25")).value == 0.25
     assert U01.of(1).value == 1.0
     assert isinstance(U01.of(1).value, float)
     assert math.isclose(U01.of(np.float32(0.3)).value, 0.3, rel_tol=1e-7)

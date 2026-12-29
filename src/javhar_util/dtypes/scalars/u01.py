@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import dataclasses as dc
-from typing import Self
-
-import numpy as np
+from typing import Self, SupportsFloat
 
 from javhar_util.dtypes.scalars.floatable import Floatable
 
-Number = int | float | np.integer | np.floating
+Number = SupportsFloat
 
 
 @dc.dataclass(frozen=True, order=True, slots=True)

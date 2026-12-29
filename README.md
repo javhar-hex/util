@@ -1,7 +1,7 @@
 # javhar-util
 
-Small, general-purpose Python utilities. Depends on numpy and scipy, so that every module
-lives in this one package rather than behind optional extras.
+Small, general-purpose Python utilities. The base package has no third-party runtime
+dependencies.
 
 ## Immutable collections
 
@@ -65,12 +65,18 @@ condensation, and hypergraphs (`HyperGraph`, `HyperEdge`).
 pip install "javhar-util @ git+https://github.com/javhar-hex/util"
 ```
 
-Requires Python 3.12 or later.
+Requires Python 3.12 or later. For connected components and condensation
+(`graphs.components` and `graphs.condensation`), install the `graphs` extra
+to include NumPy and SciPy. Other graph modules work with the base package.
+
+```
+pip install "javhar-util[graphs] @ git+https://github.com/javhar-hex/util"
+```
 
 ## Development
 
 ```
-pip install -e ".[dev]"
+pip install -e ".[graphs,dev]"
 pytest
 mypy src tests
 ruff check && ruff format --check

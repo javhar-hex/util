@@ -5,12 +5,17 @@ The connected components of a digraph, as sets of nodes.
 from collections.abc import Hashable
 from typing import Literal
 
-import numpy as np
-from scipy.sparse import csr_matrix
-from scipy.sparse.csgraph import connected_components
-
 from javhar_util.graphs.digraph import DiGraph
 from javhar_util.immutables import ZSet
+
+try:
+    import numpy as np
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+except ModuleNotFoundError as exc:
+    if exc.name not in ("numpy", "scipy"):
+        raise
+    raise ImportError("Install javhar-util[graphs] to use this module.") from exc
 
 
 def strong_components[Node: Hashable](digraph: DiGraph[Node]) -> ZSet[ZSet[Node]]:
