@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "javhar-util"
-version = "0.4.0"
+version = "0.5.0"
 description = "Small, general-purpose Python utilities: immutable collections, graphs, and more."
 readme = "README.md"
 license = "Apache-2.0"
@@ -14,6 +14,7 @@ dependencies = []
 
 [project.optional-dependencies]
 graphs = ["numpy>=1.26", "scipy>=1.13"]
+timeseries = ["numpy>=1.26", "polars>=1.28.1"]
 dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "scipy-stubs"]
 
 [project.urls]
