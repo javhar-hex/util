@@ -59,6 +59,35 @@ stored as the bits of an int, plus raw-int helpers for hot loops.
 strong and weak components, topological order (`Topology`), transitive reduction,
 condensation, and hypergraphs (`HyperGraph`, `HyperEdge`).
 
+## Time series
+
+`javhar_util.timeseries`: immutable daily series that may have gaps, holding floats,
+bools or any `Floatable`.
+
+- `core`: `TimeSeries` itself, centered moving averages (`WindowSeries`) with several ways
+  to estimate their still-provisional tail (`ProvisionalSeries`), and `Distribution` for
+  percentiles and ranks.
+- `analysis`: correlation, linear regression, local extrema, and `CanonicalSeries`, which
+  blends several noisy measurements of one quantity.
+- `smoothing`: `AllanSweep`, which shows how much smoothing suits a series.
+
+```python
+import datetime as dt
+
+from javhar_util.timeseries.core.provisional_series import ProvisionalSeries
+from javhar_util.timeseries.core.provisional_strategy import SHRINKING
+from javhar_util.timeseries.core.sliding_window import SlidingWindow
+from javhar_util.timeseries.core.timeseries import TimeSeries
+from javhar_util.timeseries.core.window_series import WindowSeries
+
+dates = [dt.date(2026, 1, day) for day in range(1, 7)]
+series = TimeSeries.of(dates, [1.0, 2.0, None, 4.0, 5.0, 9.0])
+
+average = WindowSeries.of_mean(series, SlidingWindow(radius=1, min_num_obs=1))
+average.established.values  # ZVec([1.5, 1.5, 3.0, 4.5, 6.0])
+ProvisionalSeries(average, SHRINKING).provisional.values  # ZVec([9.0])
+```
+
 ## Installation
 
 ```
@@ -67,16 +96,17 @@ pip install "javhar-util @ git+https://github.com/javhar-hex/util"
 
 Requires Python 3.12 or later. For connected components and condensation
 (`graphs.components` and `graphs.condensation`), install the `graphs` extra
-to include NumPy and SciPy. Other graph modules work with the base package.
+to include NumPy and SciPy. Other graph modules work with the base package. For
+`javhar_util.timeseries`, install the `timeseries` extra to include NumPy and Polars.
 
 ```
-pip install "javhar-util[graphs] @ git+https://github.com/javhar-hex/util"
+pip install "javhar-util[graphs,timeseries] @ git+https://github.com/javhar-hex/util"
 ```
 
 ## Development
 
 ```
-pip install -e ".[graphs,dev]"
+pip install -e ".[graphs,timeseries,dev]"
 pytest
 mypy src tests
 ruff check && ruff format --check

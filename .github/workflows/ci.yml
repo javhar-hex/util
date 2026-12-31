@@ -21,13 +21,13 @@ jobs:
           "$RUNNER_TEMP/minimal/bin/pip" install .
           "$RUNNER_TEMP/minimal/bin/python" -I - <<'PY'
           from importlib.util import find_spec
-          assert all(find_spec(name) is None for name in ('numpy', 'scipy'))
+          assert all(find_spec(name) is None for name in ('numpy', 'polars', 'scipy'))
           from javhar_util.dtypes.scalars.u01 import U01
           from javhar_util.graphs.transitive_reduction import TransitiveReduction
           from javhar_util.immutables import ZMap, ZSet, ZVec
           assert U01.of(0.5) * 2 == 1
           PY
-      - run: pip install -e ".[graphs,dev]"
+      - run: pip install -e ".[graphs,timeseries,dev]"
       - run: ruff check
       - run: ruff format --check
       - run: mypy src tests
